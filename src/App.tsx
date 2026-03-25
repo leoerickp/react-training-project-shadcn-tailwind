@@ -1,20 +1,34 @@
-import { Button } from "@/components/ui/button"
+import { ProductForm } from "./components/ProductForm";
+import { ProductTable } from "./components/ProductTable";
+import { SearchBar } from "./components/SearchBar";
+import { Button } from "./components/ui/button";
+import { Spinner } from "./components/ui/spinner";
+import { useFilterProduct } from "./hooks/useFilterProduct";
+import { useProducts } from "./hooks/useProducts";
 
 export function App() {
+  const {isLoading, isError, error, products, addProduct, deleteProduct} = useProducts();
+  const {filteredProducts, onFilter} = useFilterProduct(products);
   return (
-    <div className="flex min-h-svh p-6">
-      <div className="flex max-w-md min-w-0 flex-col gap-4 text-sm leading-loose">
-        <div>
-          <h1 className="font-medium">Project ready!</h1>
-          <p>You may now add components and start building.</p>
-          <p>We&apos;ve already added the button component for you.</p>
-          <Button className="mt-2">Button</Button>
+      <div className="flex-row flex-wrap items-center gap-2 md:flex-row p-4">
+        {/* <div className="box"></div> */}
+        <div className="sidebar">
+          <SearchBar onSearch={onFilter}/>
+          <ProductForm addProduct={addProduct}/>
         </div>
-        <div className="font-mono text-xs text-muted-foreground">
-          (Press <kbd>d</kbd> to toggle dark mode)
+        <div className="content">
+          {
+            isLoading
+            ? (<Button disabled size="sm">
+                <Spinner data-icon="inline-start" />
+                Loading Products...
+              </Button>)
+            : isError
+            ? <span>{error instanceof Error ? error?.message : 'Unknown error'}</span>
+            : <ProductTable products={filteredProducts} deleteProduct={deleteProduct}/>
+          }
         </div>
       </div>
-    </div>
   )
 }
 
